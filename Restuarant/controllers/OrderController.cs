@@ -19,23 +19,26 @@ public class OrderController : ControllerBase
     [HttpPost("confirm")]
     public IActionResult ConfirmOrder([FromBody] List<OrderItem> orderItems)
     {
-        Console.WriteLine("Received order: " + System.Text.Json.JsonSerializer.Serialize(orderItems)); // logging
         if (orderItems == null || orderItems.Count == 0)
             return BadRequest("No items in the order.");
 
         decimal totalPrice = 0;
-        
-        // Check stock first
+
+        // Validate every line and price it from the database, never from the client.
         foreach (var item in orderItems)
         {
+            if (item == null || string.IsNullOrWhiteSpace(item.Name) || item.Quantity <= 0)
+                return BadRequest("Each order line needs a menu item and a quantity of at least 1.");
+
             var menuItem = _unitOfWork.MenuItems.GetAll(m => m.Name == item.Name).FirstOrDefault();
-            if (menuItem != null)
-            {
-                if (menuItem.StockQuantity < item.Quantity)
-                {
-                    return BadRequest($"Sorry, only {menuItem.StockQuantity} left of {item.Name}.");
-                }
-            }
+            if (menuItem == null)
+                return BadRequest($"{item.Name} is not on the menu.");
+
+            if (menuItem.StockQuantity < item.Quantity)
+                return BadRequest($"Sorry, only {menuItem.StockQuantity} left of {item.Name}.");
+
+            item.Id = 0;
+            item.Total = menuItem.Price * item.Quantity;
             totalPrice += item.Total;
         }
 
@@ -65,6 +68,7 @@ public class OrderController : ControllerBase
     }
 
     [HttpGet("all")]
+    [Restuarant.Filters.AdminOnly]
     public IActionResult GetAllOrders()
     {
         var orders = _unitOfWork.Orders.GetAll(includeProperties: "Items");

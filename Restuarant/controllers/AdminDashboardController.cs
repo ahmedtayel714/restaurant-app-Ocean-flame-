@@ -49,6 +49,7 @@ namespace RestaurantApp.Controllers
         }
 
         [HttpPost]
+        [Restuarant.Filters.AdminOnly]
         public async Task<IActionResult> UpdateSettings(decimal taxRate, string currency, bool isOpen)
         {
             // Update DB
@@ -73,6 +74,7 @@ namespace RestaurantApp.Controllers
         }
 
         [HttpPost]
+        [Restuarant.Filters.AdminOnly]
         public IActionResult TestPayment(string type, decimal amount)
         {
             try

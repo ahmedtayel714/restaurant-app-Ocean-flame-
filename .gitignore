@@ -1,0 +1,19 @@
+# Build output
+bin/
+obj/
+
+# IDE and OS files
+.vs/
+.vscode/
+.idea/
+*.user
+.DS_Store
+
+# Local runtime data (the database is created on first run)
+*.db
+*.db-shm
+*.db-wal
+logs/
+
+# Local secrets
+appsettings.*.local.json
