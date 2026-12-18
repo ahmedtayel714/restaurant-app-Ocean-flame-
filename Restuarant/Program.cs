@@ -23,7 +23,12 @@ builder.Services.AddSession(options =>
 });
 
 // Add services to the container.
-builder.Services.AddRazorPages();
+builder.Services.AddRazorPages(options =>
+{
+    // Every page under /Admin (GET and POST handlers) requires an admin session, except /Admin/Login.
+    options.Conventions.AddFolderApplicationModelConvention("/Admin",
+        model => model.Filters.Add(new Restuarant.Filters.AdminAuthPageFilter()));
+});
 builder.Services.AddControllersWithViews();
 builder.Services.AddScoped<Restuarant.Core.Interfaces.IUnitOfWork, Restuarant.Data.UnitOfWork>();
 builder.Services.AddScoped<RestaurantApp.Services.Reporting.ReportingService>();

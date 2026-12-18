@@ -5,6 +5,13 @@ namespace Restuarant.Pages.Admin
 {
     public class LoginModel : PageModel
     {
+        private readonly IConfiguration _configuration;
+
+        public LoginModel(IConfiguration configuration)
+        {
+            _configuration = configuration;
+        }
+
         [BindProperty]
         public string Email { get; set; }
 
@@ -22,13 +29,18 @@ namespace Restuarant.Pages.Admin
 
         public IActionResult OnPost()
         {
-            // Hardcoded credentials
-            const string validEmail = "Ahmedtayel714@gmail.com";
-            const string validPassword = "Ahmed.101";
+            // Admin credentials come from configuration (user secrets or environment variables),
+            // never from source code. See README.md, "Admin account".
+            var validEmail = _configuration["AdminCredentials:Email"];
+            var validPassword = _configuration["AdminCredentials:Password"];
 
-            System.Console.WriteLine($"Login Attempt: {Email} vs {validEmail} | {Password} vs {validPassword}");
+            if (string.IsNullOrWhiteSpace(validEmail) || string.IsNullOrWhiteSpace(validPassword))
+            {
+                TempData["Error"] = "Admin login is not configured. Set AdminCredentials:Email and AdminCredentials:Password.";
+                return Page();
+            }
 
-            if (Email == validEmail && Password == validPassword)
+            if (string.Equals(Email?.Trim(), validEmail, StringComparison.OrdinalIgnoreCase) && Password == validPassword)
             {
                 // Set session
                 HttpContext.Session.SetString("AdminLoggedIn", "true");

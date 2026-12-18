@@ -28,6 +28,7 @@ public class ReservationController : ControllerBase
     }
 
     [HttpGet("all")]
+    [Restuarant.Filters.AdminOnly]
     public IActionResult GetAll()
     {
         return Ok(_unitOfWork.Reservations.GetAll());
